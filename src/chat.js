@@ -442,6 +442,17 @@ function showChat() {
   if (chatEl) chatEl.hidden = false
 }
 
+// 再开一个窗口：同一个应用的两个窗口共用登录状态，连的是同一个后端，
+// 所以在一个窗口发消息，另一个窗口不刷新也会收到。
+async function openAnotherWindow() {
+  try {
+    const { open } = await import('acde:open')
+    await open('rocketchat')
+  } catch (error) {
+    toast(error.message, 'bad')
+  }
+}
+
 async function showAdmin() {
   if (state.user.role !== 'admin') {
     toast(t('admin.forbidden'), 'bad')
@@ -662,6 +673,7 @@ export function renderChat(container, { onLogout }) {
       state.user.role === 'admin'
         ? el('button', { type: 'button', class: 'ghost', onclick: showAdmin }, t('nav.admin'))
         : null,
+      el('button', { type: 'button', class: 'ghost', onclick: openAnotherWindow }, t('nav.newWindow')),
       el('button', { type: 'button', class: 'ghost', onclick: onLogout }, t('nav.logout')),
     ),
   )

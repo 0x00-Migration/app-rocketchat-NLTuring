@@ -80,7 +80,9 @@
 - **在 Node 上跑不了 MongoDB 这一级。** acdev 打包后的 mongodb 驱动用了 `import.meta.require`（Bun 才有），
   在 Node 上加载失败，应用退到本地文件存储，页面顶部写明原因（本机实测就是这一级，MongoDB 7.0 已在后台运行但没被用上）。
   Dopame OS 上后端由 Bun 运行，驱动可以加载；这一级只用脚本验证过（见上），**没有在 acdev 运行时里以 Bun 身份跑过界面**。
-- **两个窗口实时聊天没有在本机实测。** 单窗口的 `acdev dev` 会话开不了第二个窗口；配置里已声明 `multiple` 和 `open` 自己的 id，桌面上可以多开。
+- **两个窗口实时聊天没有在本机实测。** 侧栏的「New window」调用 `open('rocketchat')`（配置里声明了 `multiple` 和 `open` 自己的 id）；
+  但本机的单窗口 `acdev dev` 会话不支持，点了会提示 `apps.open is not supported in this session`，所以第二个窗口没开出来过。
+  服务端这一半验证过：同一用户的两条 WebSocket 连接都能收到频道消息（Bun + MongoDB 脚本，见上）。
 - **e2e 测试只在 Windows 上跑过。** 每个测试开头会清空本机 MongoDB 里名为 `rocketchat` 的库（只放这个应用的数据），再刷新页面从「首次设置」开始；
   本机没有 MongoDB 时这一步自动跳过，后端用每个测试各自隔离的本地文件。Linux / Dopame OS 上没有跑过。
 - 管理页能打开并列出用户（实测无报错），但没有逐项操作过；设置页没有点过。只有管理员能建用户，没有自助注册。
