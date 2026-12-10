@@ -8,8 +8,14 @@ export function el(tag, props = {}, ...children) {
     else if (key === 'dataset') Object.assign(node.dataset, value)
     else if (key.startsWith('on') && typeof value === 'function') node.addEventListener(key.slice(2), value)
     else if (key.startsWith('aria-') || key.startsWith('data-')) node.setAttribute(key, value === true ? '' : String(value))
-    else if (key in node && typeof value !== 'object') node[key] = value
-    else node.setAttribute(key, value === true ? '' : String(value))
+    else if (key in node && typeof value !== 'object') {
+      // 只读属性（例如 input 的 list）直接赋值会抛错，改用 setAttribute。
+      try {
+        node[key] = value
+      } catch {
+        node.setAttribute(key, value === true ? '' : String(value))
+      }
+    } else node.setAttribute(key, value === true ? '' : String(value))
   }
   for (const child of children.flat()) {
     if (child === undefined || child === null || child === false) continue
