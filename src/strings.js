@@ -1,0 +1,127 @@
+// 界面文案：每条是 [英文, 中文]。界面语言跟随系统语言（navigator.language）。
+const TABLE = {
+  'boot.loading': ['Loading…', '正在启动…'],
+  'app.name': ['Rocket.Chat', 'Rocket.Chat'],
+
+  'auth.setup.title': ['Set up Rocket.Chat', '首次设置 Rocket.Chat'],
+  'auth.setup.subtitle': ['Create the first administrator account to get started.', '先建一个管理员账号，应用才能开始用。'],
+  'auth.login.title': ['Sign in to Rocket.Chat', '登录 Rocket.Chat'],
+  'auth.username': ['Username', '用户名'],
+  'auth.username.hint': ['Lower case letters, digits, _ . -', '小写字母、数字、_ . -'],
+  'auth.name': ['Full name', '姓名'],
+  'auth.email': ['Email', '邮箱'],
+  'auth.password': ['Password', '密码'],
+  'auth.password.hint': ['At least 6 characters', '至少 6 位'],
+  'auth.optional': ['optional', '可选'],
+  'auth.setup.submit': ['Create administrator', '创建管理员'],
+  'auth.login.submit': ['Sign in', '登录'],
+
+  'nav.rooms': ['Rooms', '房间列表'],
+  'nav.channels': ['Channels', '频道'],
+  'nav.dms': ['Direct messages', '私信'],
+  'nav.newChannel': ['New channel', '新建频道'],
+  'nav.newDm': ['New direct message', '发起私信'],
+  'nav.admin': ['Administration', '管理'],
+  'nav.newWindow': ['New window', '新开窗口'],
+  'nav.logout': ['Sign out', '退出登录'],
+
+  'live.on': ['Live connection established', '实时连接已建立'],
+  'live.off': ['Reconnecting…', '实时连接断开，正在重连…'],
+
+  'notice.file': ['MongoDB is not running ({reason}). Data is kept in local files for now.', 'MongoDB 没启动（{reason}），数据暂时存在本地文件里。'],
+  'notice.retry': ['The app switches to MongoDB by itself once it can reach it.', 'MongoDB 启动后，应用会自动切换过去。'],
+  'notice.admin': ['Open Administration to change the address.', '在「管理」里可以改连接地址。'],
+
+  'room.channel.label': ['Channel {name}', '频道 {name}'],
+  'room.dm.label': ['Direct message with {username}', '与 {username} 的私信'],
+  'room.newChannel.title': ['New channel', '新建频道'],
+  'room.name': ['Channel name', '频道名'],
+  'room.topic': ['Topic', '话题'],
+  'room.create': ['Create channel', '创建频道'],
+  'room.cancel': ['Cancel', '取消'],
+  'room.dm.title': ['New direct message', '发起私信'],
+  'room.dm.user': ['Username', '用户名'],
+  'room.dm.start': ['Start direct message', '发起私信'],
+  'room.dm.none': ['No direct messages yet.', '还没有私信。'],
+
+  'chat.messages': ['Messages', '消息列表'],
+  'chat.message': ['Message', '消息'],
+  'chat.send': ['Send', '发送'],
+  'chat.attach': ['Attach file', '上传文件'],
+  'chat.attached': ['Attached files', '已添加的文件'],
+  'chat.removeFile': ['Remove {name}', '移除 {name}'],
+  'chat.empty': ['No messages yet. Say hello!', '还没有消息，打个招呼吧。'],
+  'chat.noRoom': ['Pick a channel or start a direct message.', '选一个频道，或者发起私信。'],
+  'chat.reply': ['Reply in thread', '在讨论串里回复'],
+  'chat.replies': ['{count} replies', '{count} 条回复'],
+  'chat.thread': ['Thread', '讨论串'],
+  'chat.replyText': ['Reply', '回复'],
+  'chat.sendReply': ['Send reply', '发送回复'],
+  'chat.closeThread': ['Close thread', '关闭讨论串'],
+  'chat.repliesList': ['Replies', '回复列表'],
+  'chat.addReaction': ['Add reaction', '添加表情回应'],
+  'chat.pick': ['Pick a reaction', '选一个表情'],
+  'chat.react': ['React with {emoji}', '用 {emoji} 回应'],
+  'chat.reactCount': ['React with {emoji} ({count})', '用 {emoji} 回应（{count} 人）'],
+  'chat.download': ['Download {name}', '下载 {name}'],
+  'chat.download.short': ['Download', '下载'],
+  'chat.saved': ['Saved {name} to {folder}', '已保存 {name} 到 {folder}'],
+  'chat.saveFailed': ['Could not save the file: {reason}', '文件没能保存：{reason}'],
+  'chat.uploadFailed': ['Upload failed: {reason}', '上传失败：{reason}'],
+  'chat.uploading': ['Uploading {name}…', '正在上传 {name}…'],
+  'chat.export': ['Export channel', '导出频道'],
+  'chat.exported': ['Exported {name} to {folder}', '已导出 {name} 到 {folder}'],
+  'chat.exportFailed': ['Export failed: {reason}', '导出失败：{reason}'],
+
+  'admin.title': ['Administration', '管理'],
+  'admin.back': ['Back to chat', '回到聊天'],
+  'admin.forbidden': ['Only administrators can open this page.', '只有管理员能打开这个页面。'],
+  'admin.users': ['Users', '用户'],
+  'admin.newUser': ['New user', '新建用户'],
+  'admin.role': ['Role', '角色'],
+  'admin.role.admin': ['Administrator', '管理员'],
+  'admin.role.user': ['User', '普通用户'],
+  'admin.createUser': ['Create user', '创建用户'],
+  'admin.deactivate': ['Deactivate', '停用'],
+  'admin.activate': ['Activate', '启用'],
+  'admin.you': ['you', '你'],
+  'admin.inactive': ['deactivated', '已停用'],
+  'admin.active': ['active', '正常'],
+  'admin.status2': ['Status', '状态'],
+  'admin.actions': ['Actions', '操作'],
+  'admin.created': ['User {username} created', '已创建用户 {username}'],
+  'admin.settings': ['Settings', '设置'],
+  'admin.serverName': ['Server name', '服务器名称'],
+  'admin.mongoUrl': ['MongoDB URL', 'MongoDB 地址'],
+  'admin.mongoDb': ['Database', '数据库'],
+  'admin.test': ['Test connection', '测试连接'],
+  'admin.testOk': ['Connection succeeded', '连接成功'],
+  'admin.testFailed': ['Connection failed: {reason}', '连接失败：{reason}'],
+  'admin.save': ['Save settings', '保存设置'],
+  'admin.saved': ['Settings saved', '设置已保存'],
+  'admin.status': ['Runtime status', '运行状态'],
+  'admin.store': ['Data store', '数据存储'],
+  'admin.store.mongo': ['MongoDB', 'MongoDB'],
+  'admin.store.file': ['Local files (MongoDB is not running)', '本地文件（MongoDB 未启动）'],
+  'admin.store.retrying': ['Will switch to MongoDB automatically once it is reachable.', 'MongoDB 启动后会自动切换过去。'],
+  'admin.counts': ['Stored records', '已存数据'],
+  'admin.realtime': ['Realtime connections', '实时连接数'],
+  'admin.records': ['{users} users · {rooms} rooms · {messages} messages · {files} files', '{users} 个用户 · {rooms} 个房间 · {messages} 条消息 · {files} 个文件'],
+
+  'common.loading': ['Loading…', '加载中…'],
+  'common.error': ['Something went wrong', '出错了'],
+  'common.retry': ['Retry', '重试'],
+}
+
+const zh = /^zh\b/i.test(navigator.language || '')
+
+export function t(key, values = {}) {
+  const row = TABLE[key]
+  const text = row ? row[zh ? 1 : 0] : key
+  return text.replace(/\{(\w+)\}/g, (all, name) => (name in values ? String(values[name]) : all))
+}
+
+export function setDocumentTitle(title) {
+  document.title = title
+  document.documentElement.lang = zh ? 'zh-CN' : 'en'
+}

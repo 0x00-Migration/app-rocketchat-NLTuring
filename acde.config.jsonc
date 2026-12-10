@@ -1,27 +1,180 @@
 {
   "$schema": "./acde.config.schema.json",
-  // A window app: a plain web page (index.html), with an optional backend in server.ts. System features come from
-  // acde:* modules (import { fs } from 'acde:fs'), granted by capabilities. For editor types write
-  // /// <reference types="@acde/api/app" /> (the app modules; shell modules are only for desktops and their own apps).
+  // Rocket.Chat 迁移版：团队聊天。前端是 index.html + src/，后端是 server.ts（Bun）。
+  // 后端一个进程同时提供 HTTP 接口和 WebSocket 实时推送；
+  // MongoDB 现场安装（许可证不允许随包），地址可在设置页改，连不上时退到本地文件存储并在页面提示。
   "type": "app",
-  "id": "my-app",
-  "label": "My App",
-  // icon: a freedesktop icon name (application-x-executable, accessories-calculator …) or an .svg / .png in the project (like "icon.svg"),
-  // copied into the package at build time.
-  "icon": "application-x-executable",
+  "id": "rocketchat",
+  "label": "Rocket.Chat",
+  "icon": "icon.svg",
   "entry": "index.html",
-  // capabilities: the system features the app uses. "fs": true gives the app's private folder and the folders the user
-  // picks for it; name public places in fs.roots, and declaring one is what gives the app access to it:
-  // "fs": { "roots": ["documents"] }
-  // (desktop, documents, downloads, music, pictures, videos).
-  "capabilities": {},
-  // optional: capabilities the app can run without; they are not imported statically but taken with
-  // await import('acde:<name>'), which rejects where the platform lacks them.
+  "size": [1180, 760],
+  // fs：把下载的文件存到用户的「下载」文件夹（acde:fs 的 downloads 位置）。
+  "capabilities": { "fs": { "roots": ["downloads"] } },
   "optional": [],
-  // services: desktop services the app uses (import 'acde:<name>'); not the name of a system module.
   "services": [],
-  // requests: the private requests the app accepts (another app calls open('my-app', { kind: '<name>' }));
-  // schemes: the URL schemes whose links it opens (lower case, without the colon).
   "requests": [],
-  "schemes": []
+  "schemes": [],
+  // 总管 AI 可以直接调用的动作：覆盖四条核心功能（建管理员、频道实时聊天、私信/讨论串/表情、文件上传下载）。
+  // 页面启动时就注册处理函数，所以登录页上也能调用 setup-admin / login。
+  "actions": [
+    {
+      "name": "setup-admin",
+      "description": "首次建管理员账号并登录。应用还没建过管理员时用这个。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "username": { "type": "string", "description": "用户名，小写字母、数字、_ . -" },
+          "password": { "type": "string", "description": "口令，至少 6 位" },
+          "name": { "type": "string", "description": "姓名，可选" },
+          "email": { "type": "string", "description": "邮箱，可选" }
+        },
+        "required": ["username", "password"]
+      }
+    },
+    {
+      "name": "login",
+      "description": "用已有账号登录。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "username": { "type": "string", "description": "用户名" },
+          "password": { "type": "string", "description": "口令" }
+        },
+        "required": ["username", "password"]
+      }
+    },
+    {
+      "name": "logout",
+      "description": "退出登录。",
+      "inputSchema": { "type": "object", "properties": {} }
+    },
+    {
+      "name": "list-rooms",
+      "description": "列出当前用户能看到的频道、私信和群组。",
+      "inputSchema": { "type": "object", "properties": {} },
+      "annotations": { "readOnly": true }
+    },
+    {
+      "name": "create-channel",
+      "description": "新建一个公开频道。用于验收「建频道」。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "description": "频道名" },
+          "topic": { "type": "string", "description": "频道话题，可选" }
+        },
+        "required": ["name"]
+      }
+    },
+    {
+      "name": "start-direct-message",
+      "description": "和另一个用户开始私信（没有会话时创建）。用于验收「私信」。",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "username": { "type": "string", "description": "对方的用户名" } },
+        "required": ["username"]
+      }
+    },
+    {
+      "name": "send-message",
+      "description": "在频道或私信里发一条消息，房间里的其他窗口会实时收到。用于验收「两个窗口实时聊天」。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "room": { "type": "string", "description": "频道名（不带 #）或对方用户名；只有一个房间时可省略" },
+          "roomId": { "type": "string", "description": "房间 id，和 room 二选一" },
+          "text": { "type": "string", "description": "消息内容" }
+        },
+        "required": ["text"]
+      }
+    },
+    {
+      "name": "read-messages",
+      "description": "读某个房间的消息。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "room": { "type": "string", "description": "频道名或对方用户名" },
+          "roomId": { "type": "string", "description": "房间 id" },
+          "limit": { "type": "number", "description": "最多返回多少条，默认 50" }
+        }
+      },
+      "annotations": { "readOnly": true }
+    },
+    {
+      "name": "reply-in-thread",
+      "description": "在某条消息下面回一条（讨论串）。用于验收「讨论串」。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "room": { "type": "string", "description": "频道名或对方用户名" },
+          "roomId": { "type": "string", "description": "房间 id" },
+          "text": { "type": "string", "description": "父消息里唯一的一段文字，用来定位要回复哪条" },
+          "messageId": { "type": "string", "description": "父消息 id，和 text 二选一" },
+          "reply": { "type": "string", "description": "回复内容" }
+        },
+        "required": ["reply"]
+      }
+    },
+    {
+      "name": "read-thread",
+      "description": "读某个讨论串里的全部回复。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "room": { "type": "string", "description": "频道名或对方用户名" },
+          "roomId": { "type": "string", "description": "房间 id" },
+          "text": { "type": "string", "description": "父消息里唯一的一段文字" },
+          "messageId": { "type": "string", "description": "父消息 id" }
+        }
+      },
+      "annotations": { "readOnly": true }
+    },
+    {
+      "name": "toggle-reaction",
+      "description": "给一条消息加表情回应；同一个人对同一条消息加同一个表情就是取消。用于验收「表情回应」。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "room": { "type": "string", "description": "频道名或对方用户名" },
+          "roomId": { "type": "string", "description": "房间 id" },
+          "text": { "type": "string", "description": "消息里唯一的一段文字" },
+          "messageId": { "type": "string", "description": "消息 id" },
+          "emoji": { "type": "string", "description": "表情，默认 👍" }
+        }
+      }
+    },
+    {
+      "name": "list-users",
+      "description": "列出用户。",
+      "inputSchema": { "type": "object", "properties": {} },
+      "annotations": { "readOnly": true }
+    },
+    {
+      "name": "create-user",
+      "description": "新建一个用户（需要管理员权限）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "username": { "type": "string", "description": "用户名" },
+          "password": { "type": "string", "description": "口令，至少 6 位" },
+          "name": { "type": "string", "description": "姓名，可选" },
+          "email": { "type": "string", "description": "邮箱，可选" },
+          "role": { "type": "string", "enum": ["user", "admin"], "description": "角色，默认 user" }
+        },
+        "required": ["username", "password"]
+      }
+    },
+    {
+      "name": "status",
+      "description": "运行状态：数据存储（MongoDB 还是本地文件）、实时连接数、服务器名称。",
+      "inputSchema": { "type": "object", "properties": {} },
+      "annotations": { "readOnly": true }
+    }
+  ],
+  "backend": {
+    "entry": "server.ts",
+    "port": 3000
+  }
 }
