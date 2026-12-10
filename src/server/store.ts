@@ -261,6 +261,8 @@ class Store {
       const client = new driver.MongoClient(url, {
         serverSelectionTimeoutMS: 1200,
         connectTimeoutMS: 1200,
+        // 没有邮箱的用户不写 email 字段（唯一索引下两个空值会冲突）。
+        ignoreUndefined: true,
       })
       try {
         await client.connect()

@@ -116,7 +116,7 @@ const routes = [
       _id: newId(),
       username,
       name,
-      email: cleanName(input.email).toLowerCase(),
+      email: cleanName(input.email).toLowerCase() || undefined,
       passwordHash: hashPassword(password),
       role: 'admin',
       active: true,
@@ -170,7 +170,7 @@ const routes = [
     const username = cleanName(input.username).toLowerCase()
     const password = String(input.password ?? '')
     const name = cleanName(input.name) || username
-    const email = cleanName(input.email).toLowerCase()
+    const email = cleanName(input.email).toLowerCase() || undefined
     if (!username) return fail('请填写用户名')
     if (!/^[a-z0-9_.-]{3,32}$/.test(username)) return fail('用户名用 3–32 位小写字母、数字、_ . -')
     if (password.length < 6) return fail('密码至少 6 位')
@@ -200,7 +200,8 @@ const routes = [
     const input = await body(request)
     const patch = {}
     if (typeof input.name === 'string') patch.name = input.name.trim()
-    if (typeof input.email === 'string') patch.email = input.email.trim().toLowerCase()
+    // 空字符串会让 MongoDB 的 email 唯一索引冲突，所以没填就不改。
+    if (typeof input.email === 'string' && input.email.trim()) patch.email = input.email.trim().toLowerCase()
     if (typeof input.active === 'boolean') patch.active = input.active
     if (input.role === 'admin' || input.role === 'user') patch.role = input.role
     if (typeof input.password === 'string' && input.password.length >= 6) {
@@ -550,7 +551,7 @@ const routes = [
     const url = String(input.mongoUrl ?? settings.mongoUrl).trim()
     const driver = await loadMongo()
     if (!driver) return json({ ok: false, message: `mongodb 驱动加载失败（${mongoLoadError()}）` })
-    const client = new driver.MongoClient(url, { serverSelectionTimeoutMS: 2000, connectTimeoutMS: 2000 })
+    const client = new driver.MongoClient(url, { serverSelectionTimeoutMS: 2000, connectTimeoutMS: 2000, ignoreUndefined: true })
     try {
       await client.connect()
       await client.db(String(input.mongoDb ?? settings.mongoDb)).command({ ping: 1 })
