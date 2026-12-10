@@ -20,7 +20,7 @@
 | 界面 | React | 纯 DOM，无框架，全部用原生语义元素 |
 
 没有走项目卡建议的「Meteor bundle 整目录作后端」：bundle 里的原生模块只在 Linux 上有，
-开发机是 Windows，无法构建也无法实测；`acdev` 在 Windows 上实际用 Node 起后端，bundle 也跑不起来。
+开发机是 Windows，无法构建也无法实测；本机的 `acdev dev` 实际用 Node 起后端，bundle 也跑不起来。
 所以按核心功能清单重写，README 如实写明这一差异。
 
 ## 服务
@@ -28,7 +28,8 @@
 - **随包带的**：没有。后端依赖（bcryptjs、mongodb）在构建时打进 `backend/server.js`。
 - **现场安装的**：MongoDB（许可证不允许随包）。
   - 默认地址 `mongodb://127.0.0.1:27017/?directConnection=true`，库名 `rocketchat`。
-  - 地址可在「Administration → Settings」里改并「Test connection」，或用环境变量 `ROCKETCHAT_MONGO_URL` / `ROCKETCHAT_MONGO_DB`。
+  - 地址在「Administration → Settings」里改，可以先「Test connection」。环境变量 `ROCKETCHAT_MONGO_URL` / `ROCKETCHAT_MONGO_DB` 只在直接运行后端时生效
+    （例如 `bun .acde/backend/server.js`）；acdev 运行时自己构造后端的环境，不会把这两个变量传进去。
   - 本实现不用变更流，**不需要副本集**，单节点即可。
   - 连不上时应用不会崩：退到 `$ACDE_APP_DATA/data/` 下的本地 JSON 文件，页面顶部显示原因；
     本地还没有数据时会每 20 秒重试，MongoDB 起来后自动切过去。
@@ -78,8 +79,8 @@
 ## 已知问题与未验证项
 
 - **在 Node 上跑不了 MongoDB 这一级。** acdev 打包后的 mongodb 驱动用了 `import.meta.require`（Bun 才有），
-  在 Node 上加载失败，应用退到本地文件存储，页面顶部写明原因（本机实测就是这一级，MongoDB 7.0 已在后台运行但没被用上）。
-  Dopame OS 上后端由 Bun 运行，驱动可以加载；这一级只用脚本验证过（见上），**没有在 acdev 运行时里以 Bun 身份跑过界面**。
+  在 Node 上加载失败，应用退到本地文件存储，页面顶部写明原因（本机的 `acdev dev` 会话实测就是这一级）。
+  Bun + MongoDB 这一级在 `acdev test` 里跑过（上面的 5 个测试），但没有在 `acdev dev` 会话里以 Bun 身份跑过，也没有在 Dopame OS 上跑过。
 - **两个窗口实时聊天没有在本机实测。** 侧栏的「New window」调用 `open('rocketchat')`（配置里声明了 `multiple` 和 `open` 自己的 id）；
   但本机的单窗口 `acdev dev` 会话不支持，点了会提示 `apps.open is not supported in this session`，所以第二个窗口没开出来过。
   服务端这一半验证过：同一用户的两条 WebSocket 连接都能收到频道消息（Bun + MongoDB 脚本，见上）。
