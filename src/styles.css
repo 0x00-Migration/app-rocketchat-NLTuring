@@ -30,6 +30,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   font: 14px/1.55 system-ui, -apple-system, 'Segoe UI', sans-serif;

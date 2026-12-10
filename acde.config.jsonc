@@ -10,7 +10,9 @@
   "entry": "index.html",
   "size": [1180, 760],
   // fs：把下载的文件存到用户的「下载」文件夹（acde:fs 的 downloads 位置）。
-  "capabilities": { "fs": { "roots": ["downloads"] } },
+  // multiple + open 自己的 id：应用里点「新开窗口」可以再开一个窗口（两个窗口实时聊天）。
+  "multiple": true,
+  "capabilities": { "fs": { "roots": ["downloads"] }, "open": ["rocketchat"] },
   "optional": [],
   "services": [],
   "requests": [],
